@@ -19,8 +19,11 @@ RUN npm run build
 # minimal Alpine base.
 FROM nginxinc/nginx-unprivileged:1.27-alpine3.21
 
-# Copy custom Nginx configuration
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# Enable local DNS resolver detection for runtime upstream resolution
+ENV NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
+
+# Copy custom Nginx configuration template (processed by envsubst at startup)
+COPY nginx.conf /etc/nginx/templates/default.conf.template
 
 # Copy compiled assets from builder
 COPY --from=builder /app/dist /usr/share/nginx/html
